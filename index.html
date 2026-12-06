@@ -101,11 +101,11 @@ globalThis.tailwind.config = {
         'page-margin': '24px',
       },
       fontFamily: {
-        'display': ['"Yrsa"', 'sans-serif'],
-        'headline': ['"Yrsa"', 'sans-serif'],
-        'title': ['"Lato"', 'sans-serif'],
-        'body': ['"Lato"', 'sans-serif'],
-        'label': ['"Lato"', 'sans-serif'],
+        'display': ['"Playfair"', 'sans-serif'],
+        'headline': ['"Playfair"', 'sans-serif'],
+        'title': ['"Alata"', 'sans-serif'],
+        'body': ['"Alata"', 'sans-serif'],
+        'label': ['"Alata"', 'sans-serif'],
       },
       fontSize: {
         'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.5px', fontWeight: '500' }],
@@ -113,11 +113,11 @@ globalThis.tailwind.config = {
         'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '500' }],
         'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '500' }],
         'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '500' }],
-        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
-        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '400' }],
         'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '400' }],
         'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0.15px', fontWeight: '400' }],
-        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
         'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
       },
       transitionDuration: {
@@ -140,7 +140,7 @@ globalThis.tailwind.config = {
 };
 if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
-  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;family=Yrsa:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Playfair:wght@400;500;600&amp;family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
 </head>
@@ -242,6 +242,25 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <button id="autoscale-toggle" type="button" role="switch" aria-checked="true" aria-label="Bật tắt tự động co giãn theo tỷ lệ ảnh" class="inline-flex items-center rounded-full bg-light-primary text-light-on-primary px-gutter-md py-1.5 shadow-sm shrink-0 transition-colors duration-state-change ease-state-change">
               <span id="autoscale-label" data-design-text-token="label-lg" class="font-label text-label-lg">Bật</span>
             </button>
+          </div>
+
+          <!-- Background Image & Auto Blur on Buttons -->
+          <div class="flex flex-col gap-gutter-xs pt-gutter-xs border-t border-light-outline-variant/40">
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Ảnh nền</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">Làm mờ sau nút</span>
+            </div>
+            <div role="group" aria-label="Chọn ảnh nền" class="grid grid-cols-3 gap-gutter-sm">
+              <button type="button" data-bg="none" aria-pressed="true" class="backdrop-preset-btn rounded-full bg-light-primary text-light-on-primary py-2 px-gutter-xs shadow-sm transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Mặc định</span>
+              </button>
+              <button type="button" data-bg="../../images/dream_cumulus_meadow.jpg" aria-pressed="false" class="backdrop-preset-btn rounded-full bg-light-surface-container-low text-light-on-surface-variant py-2 px-gutter-xs transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Đỉnh Mây</span>
+              </button>
+              <button type="button" data-bg="../../images/dream_doorway_clouds.jpg" aria-pressed="false" class="backdrop-preset-btn rounded-full bg-light-surface-container-low text-light-on-surface-variant py-2 px-gutter-xs transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Cửa Mây</span>
+              </button>
+            </div>
           </div>
         </div>
 
