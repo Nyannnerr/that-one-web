@@ -165,11 +165,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </div>
 
-        <!-- COMPONENT: button-primary -->
-        <button id="save-layout-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-xs rounded-full bg-light-primary text-light-on-primary px-gutter-md py-2.5 shadow-sm hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change shrink-0">
-          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
-          <span data-design-text-token="label-lg" class="font-label text-label-lg">Lưu</span>
-        </button>
+        <nav aria-label="Điều hướng quản trị" class="flex items-center gap-gutter-xs shrink-0">
+          <a id="preview-public-btn" href="../exhibition-mobile/ExhibitionMobile.html" aria-label="Xem trang công khai" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest text-light-on-surface shadow-sm hover:bg-light-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+          </a>
+          <!-- COMPONENT: button-primary -->
+          <button id="save-layout-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-xs rounded-full bg-light-primary text-light-on-primary px-gutter-md py-2.5 shadow-sm hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change shrink-0">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Lưu</span>
+          </button>
+        </nav>
       </div>
     </header>
 
@@ -279,7 +284,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <!-- Card 3 -->
             <article class="preview-card relative break-inside-avoid mb-gutter-md rounded-lg bg-light-surface-container-lowest p-gutter-xs shadow-sm">
               <div class="overflow-hidden rounded-md bg-light-surface-container-low relative">
-                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBAApbmFy1rUvlaaC_agZkXoa68MQbtfQvSGWBl4ApaB8d_Ee6Xd8FWr4Bm4f87zJKhYoTsccfk-fyO9BZZub0Kb6RjbitOIQ7zDroIqBa2MbNApLvWjuPzqned0ruGOqBu67Hhw3SQ6HywpMvx_MOVigp_Y4JWbl8tPIWAfWutUQ7RZ5qGewx_nNCBJz2hluTIE0QDfXxZYWUrubYk5OpS24gsOKaHLG8o_wyVcXJpSN9Bz9NeRvraZcrOeh6xZg" alt="Cánh Cửa Vào Mây" class="preview-img w-full h-auto block">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrB6ri8uNejCOw13nWkja6CyVNNv_YZ3R-2WTTSHKYoKcE7edWL_0w_xy2TVHq6eDWogq7Bu5kJdEhlettBZKmoF9tfkGW-b6kJ-SXtRqJofP4lc_pQdf2x11y3SSeRBoV7qM9NEdz-W2nUD6z-YkVaVAivyIKESfyy7VJ2CHrlza9GzF79DOg0lU71NQa_f6VrDas9TTQul3SQ6ZX2CpXvOsJlwtX9E1H5N-xu-Wb-z572s6j01XtTGk4RSc57DIA" alt="Cánh Cửa Vào Mây" class="preview-img w-full h-auto block">
                 <button type="button" aria-label="Gỡ ảnh Cánh Cửa Vào Mây" class="remove-card-btn absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-light-surface-container-lowest/90 text-light-on-surface shadow-sm flex items-center justify-center">
                   <span class="material-symbols-outlined text-[14px]">delete</span>
                 </button>
@@ -507,32 +512,69 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       grid.querySelectorAll('.remove-card-btn').forEach(bindRemove);
 
+      let pendingDataUrl = null;
+      let pendingRatio = '4:3';
+
+      function gcd(a, b) {
+        return b === 0 ? a : gcd(b, a % b);
+      }
+
+      function computeRatio(w, h) {
+        if (!w || !h) return '4:3';
+        const d = gcd(w, h);
+        const rw = Math.round(w / d);
+        const rh = Math.round(h / d);
+        if (rw <= 20 && rh <= 20) return `${rw}:${rh}`;
+        const ratio = w / h;
+        if (Math.abs(ratio - 1) < 0.08) return '1:1';
+        if (Math.abs(ratio - 4 / 3) < 0.08) return '4:3';
+        if (Math.abs(ratio - 3 / 4) < 0.08) return '3:4';
+        if (Math.abs(ratio - 16 / 9) < 0.1) return '16:9';
+        return `${(w / h).toFixed(2)}:1`;
+      }
+
       fileInput.addEventListener('change', () => {
         if (fileInput.files && fileInput.files[0]) {
-          uploadFileName.textContent = fileInput.files[0].name;
+          const file = fileInput.files[0];
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            const dataUrl = ev.target.result;
+            const probe = new Image();
+            probe.onload = function () {
+              pendingDataUrl = dataUrl;
+              pendingRatio = computeRatio(probe.naturalWidth, probe.naturalHeight);
+              uploadFileName.textContent = `${file.name} (${pendingRatio})`;
+            };
+            probe.src = dataUrl;
+          };
+          reader.readAsDataURL(file);
         }
       });
 
       insertForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const title = titleInput.value.trim() || 'Tác phẩm mới';
+        const imgSrc = pendingDataUrl || 'https://lh3.googleusercontent.com/aida/ALJJyrDIAnLNYvmJVSbMP37Tb7ZgmusygIN5jeuS0Rk9MYRq_0ciC12jDyLjHncKmQYuofLuZRiNaoQlUgKrau0yrRFi7q0MFXrnpDuLSXdTGKEnaO8-X_AHLVvRFWRHk4y78ySVIGahbuJ_4MO-3DdFVvAKnFrJpPUx6QGud3ERfg8DnhCbs77AjY5FwX7-lIUSWKJA4MylP8kqb5Xk5Lqr0XJwaHGrVgFzDmEFom3rfu_fNpwhStg-TIt7Z0PN8RJe6Q';
+        const ratioText = pendingDataUrl ? pendingRatio : '4:3';
         const article = document.createElement('article');
         article.className = `preview-card relative break-inside-avoid ${currentMb} rounded-lg bg-light-surface-container-lowest p-gutter-xs shadow-sm`;
         article.innerHTML = `
           <div class="overflow-hidden rounded-md bg-light-surface-container-low relative">
-            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDIAnLNYvmJVSbMP37Tb7ZgmusygIN5jeuS0Rk9MYRq_0ciC12jDyLjHncKmQYuofLuZRiNaoQlUgKrau0yrRFi7q0MFXrnpDuLSXdTGKEnaO8-X_AHLVvRFWRHk4y78ySVIGahbuJ_4MO-3DdFVvAKnFrJpPUx6QGud3ERfg8DnhCbs77AjY5FwX7-lIUSWKJA4MylP8kqb5Xk5Lqr0XJwaHGrVgFzDmEFom3rfu_fNpwhStg-TIt7Z0PN8RJe6Q" alt="${title}" class="preview-img w-full ${isAutoScale ? 'h-auto' : 'aspect-[4/3] object-cover'} block" />
+            <img src="${imgSrc}" alt="${title}" class="preview-img w-full ${isAutoScale ? 'h-auto' : 'aspect-[4/3] object-cover'} block" />
             <button type="button" aria-label="Gỡ ảnh ${title}" class="remove-card-btn absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-light-surface-container-lowest/90 text-light-on-surface shadow-sm flex items-center justify-center">
               <span class="material-symbols-outlined text-[14px]">delete</span>
             </button>
           </div>
           <div class="pt-gutter-xs px-gutter-xs pb-gutter-xs flex items-baseline justify-between gap-gutter-xs">
             <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface truncate">${title}</h2>
-            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums shrink-0">4:3</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums shrink-0">${ratioText}</span>
           </div>
         `;
         grid.prepend(article);
         bindRemove(article.querySelector('.remove-card-btn'));
         titleInput.value = '';
+        fileInput.value = '';
+        pendingDataUrl = null;
         uploadFileName.textContent = 'Chọn ảnh từ thiết bị';
         updateStatus();
         switchTab(true);
